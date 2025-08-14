@@ -1,130 +1,149 @@
-<?php session_start();
-include_once('includes/config.php');
-if(strlen($_SESSION['id'])==0)
-{   header('location:logout.php');
-}else{
 
-//For changing  User  Profile Password
-if(isset($_POST['update']))
+<?php
+session_start();
+include('include/config.php');
+if(strlen($_SESSION['alogin'])==0)
+	{	
+header('location:index.php');
+}
+else{
+date_default_timezone_set('Asia/Kolkata');// change according timezone
+$currentTime = date( 'd-m-Y h:i:s A', time () );
+
+
+if(isset($_POST['submit']))
 {
-$currentpwd=md5($_POST['cpass']);
-$newpwd=md5($_POST['newpass']);
-$uid=$_SESSION['id'];
-$sql=mysqli_query($con,"SELECT id FROM  users where password='$currentpwd' and id='$uid'");
-$num=mysqli_num_rows($sql);
+$sql=mysqli_query($con,"SELECT password FROM  admin where password='".md5($_POST['password'])."' && username='".$_SESSION['alogin']."'");
+$num=mysqli_fetch_array($sql);
 if($num>0)
 {
- $con=mysqli_query($con,"update users set password='$newpwd' where id='$uid'");
-echo "<script>alert('Password Changed Successfully !!');</script>";
- echo "<script type='text/javascript'> document.location ='change-password.php'; </script>";
-}else{
-    echo "<script>alert('Current Password not match !!');</script>";
-     echo "<script type='text/javascript'> document.location ='change-password.php'; </script>";
+ $con=mysqli_query($con,"update admin set password='".md5($_POST['newpassword'])."', updationDate='$currentTime' where username='".$_SESSION['alogin']."'");
+$_SESSION['msg']="Password Changed Successfully !!";
+}
+else
+{
+$_SESSION['msg']="Old Password not match !!";
 }
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta name="description" content="" />
-        <meta name="author" content="" />
-        <title>User Sign up</title>
-        <!-- Favicon-->
-        <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
-        <!-- Bootstrap icons-->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
-        <!-- Core theme CSS (includes Bootstrap)-->
-        <link href="css/styles.css" rel="stylesheet" />
-        <script src="js/jquery.min.js"></script>
-       <!--  <link href="css/bootstrap.min.css" rel="stylesheet" /> -->
-       <script type="text/javascript">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Admin| Change Password</title>
+	<link type="text/css" href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+	<link type="text/css" href="bootstrap/css/bootstrap-responsive.min.css" rel="stylesheet">
+	<link type="text/css" href="css/theme.css" rel="stylesheet">
+	<link type="text/css" href="images/icons/css/font-awesome.css" rel="stylesheet">
+	<link type="text/css" href='http://fonts.googleapis.com/css?family=Open+Sans:400italic,600italic,400,600' rel='stylesheet'>
+	<script type="text/javascript">
 function valid()
 {
-if(document.chngpwd.cpass.value=="")
+if(document.chngpwd.password.value=="")
 {
 alert("Current Password Filed is Empty !!");
-document.chngpwd.cpass.focus();
+document.chngpwd.password.focus();
 return false;
 }
-else if(document.chngpwd.newpass.value=="")
+else if(document.chngpwd.newpassword.value=="")
 {
 alert("New Password Filed is Empty !!");
-document.chngpwd.newpass.focus();
+document.chngpwd.newpassword.focus();
 return false;
 }
-else if(document.chngpwd.cnfpass.value=="")
+else if(document.chngpwd.confirmpassword.value=="")
 {
 alert("Confirm Password Filed is Empty !!");
-document.chngpwd.cnfpass.focus();
+document.chngpwd.confirmpassword.focus();
 return false;
 }
-else if(document.chngpwd.newpass.value!= document.chngpwd.cnfpass.value)
+else if(document.chngpwd.newpassword.value!= document.chngpwd.confirmpassword.value)
 {
 alert("Password and Confirm Password Field do not match  !!");
-document.chngpwd.cnfpass.focus();
+document.chngpwd.confirmpassword.focus();
 return false;
 }
 return true;
 }
 </script>
-    </head>
-<style type="text/css"></style>
-    <body>
-<?php include_once('includes/header.php');?>
-        <!-- Header-->
-        <header class="bg-dark py-5">
-            <div class="container px-4 px-lg-5 my-5">
+</head>
+<body>
+<?php include('include/header.php');?>
 
+	<div class="wrapper">
+		<div class="container">
+			<div class="row">
+<?php include('include/sidebar.php');?>				
+			<div class="span9">
+					<div class="content">
 
-                <div class="text-center text-white">
-                    <h1 class="display-4 fw-bolder">Change Password</h1>
-                </div>
+						<div class="module">
+							<div class="module-head">
+								<h3>Admin Change Password</h3>
+							</div>
+							<div class="module-body">
 
-            </div>
-        </header>
-        <!-- Section-->
-        <section class="py-5">
-            <div class="container px-4  mt-5">
-     
-<form method="post" name="chngpwd" onSubmit="return valid();">
-     <div class="row">
-         <div class="col-2">Current Password</div>
-         <div class="col-6">    
-            <input type="password" class="form-control" id="cpass" name="cpass" required="required"></div>
-     </div>
-       <div class="row mt-3">
-         <div class="col-2">New Password</div>
-         <div class="col-6">
-     <input type="password" class="form-control" id="newpass" name="newpass">
-         </div>
-          
-     </div>
+									<?php if(isset($_POST['submit']))
+{?>
+									<div class="alert alert-success">
+										<button type="button" class="close" data-dismiss="alert">×</button>
+										<?php echo htmlentities($_SESSION['msg']);?><?php echo htmlentities($_SESSION['msg']="");?>
+									</div>
+<?php } ?>
+									<br />
 
-       <div class="row mt-3">
-         <div class="col-2">Confirm Password</div>
-         <div class="col-6"><input type="password" class="form-control" id="cnfpass" name="cnfpass" required="required" ></div>
-     </div>
-
-
-
-               <div class="row mt-3">
-                 <div class="col-4">&nbsp;</div>
-         <div class="col-6"><input type="submit" name="update" id="update" class="btn btn-primary" value="Update" required></div>
-     </div>
- </form>
-              
-            </div>
- 
+			<form class="form-horizontal row-fluid" name="chngpwd" method="post" onSubmit="return valid();">
+									
+<div class="control-group">
+<label class="control-label" for="basicinput">Current Password</label>
+<div class="controls">
+<input type="password" placeholder="Enter your current Password"  name="password" class="span8 tip" required>
 </div>
-        </section>
-        <!-- Footer-->
-   <?php include_once('includes/footer.php'); ?>
-        <!-- Bootstrap core JS-->
-        <script src="js/bootstrap.bundle.min.js"></script>
-        <!-- Core theme JS-->
-        <script src="js/scripts.js"></script>
-    </body>
-</html>
+</div>
+
+
+<div class="control-group">
+<label class="control-label" for="basicinput">New Password</label>
+<div class="controls">
+<input type="password" placeholder="Enter your new current Password"  name="newpassword" class="span8 tip" required>
+</div>
+</div>
+
+<div class="control-group">
+<label class="control-label" for="basicinput">Current Password</label>
+<div class="controls">
+<input type="password" placeholder="Enter your new Password again"  name="confirmpassword" class="span8 tip" required>
+</div>
+</div>
+
+
+
+
+										
+
+										<div class="control-group">
+											<div class="controls">
+												<button type="submit" name="submit" class="btn">Submit</button>
+											</div>
+										</div>
+									</form>
+							</div>
+						</div>
+
+						
+						
+					</div><!--/.content-->
+				</div><!--/.span9-->
+			</div>
+		</div><!--/.container-->
+	</div><!--/.wrapper-->
+
+<?php include('include/footer.php');?>
+
+	<script src="scripts/jquery-1.9.1.min.js" type="text/javascript"></script>
+	<script src="scripts/jquery-ui-1.10.1.custom.min.js" type="text/javascript"></script>
+	<script src="bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+	<script src="scripts/flot/jquery.flot.js" type="text/javascript"></script>
+</body>
 <?php } ?>

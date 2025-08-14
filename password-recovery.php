@@ -1,43 +1,39 @@
-<?php session_start();
-error_reporting(0);
-include_once('includes/config.php');
-// Code for User login
+<?php
+session_start();
+//error_reporting(0);
+include("includes/config.php");
 if(isset($_POST['submit']))
 {
-$username=$_POST['emailid'];
-$cnumber=$_POST['phoneno'];
+$username=$_POST['username'];
+$cnumber=$_POST['contactno'];
 $newpassword=md5($_POST['inputPassword']);
-$ret=mysqli_query($con,"SELECT id FROM users WHERE email='$username' and contactno='$cnumber'");
+$ret=mysqli_query($con,"SELECT id FROM tbladmin WHERE username='$username' and contactNumber='$cnumber'");
 $num=mysqli_num_rows($ret);
 if($num>0)
 {
-$query=mysqli_query($con,"update users set password='$newpassword' WHERE email='$username' and contactno='$cnumber'");
+$query=mysqli_query($con,"update tbladmin set password='$newpassword' WHERE username='$username' and contactNumber='$cnumber'");
 
 echo "<script>alert('Password reset successfully.');</script>";
-echo "<script type='text/javascript'> document.location ='login.php'; </script>";
+echo "<script type='text/javascript'> document.location ='index.php'; </script>";
 }else{
-echo "<script>alert('Invalid Email or Reg Contact Number');</script>";
+echo "<script>alert('Invalid username or Contact Number');</script>";
 echo "<script type='text/javascript'> document.location ='password-recovery.php'; </script>";
 }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta name="description" content="" />
         <meta name="author" content="" />
-        <title>User Sign up</title>
-        <!-- Favicon-->
-        <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
-        <!-- Bootstrap icons-->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
-        <!-- Core theme CSS (includes Bootstrap)-->
+        <title>Shopping Portal | Password Recovery </title>
         <link href="css/styles.css" rel="stylesheet" />
-        <script src="js/jquery.min.js"></script>
-       <!--  <link href="css/bootstrap.min.css" rel="stylesheet" /> -->
-             <script type="text/javascript">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js" crossorigin="anonymous"></script>
+      <script type="text/javascript">
 function valid()
 {
  if(document.passwordrecovery.inputPassword.value!= document.passwordrecovery.cinputPassword.value)
@@ -49,75 +45,59 @@ return false;
 return true;
 }
 </script>
+
     </head>
-<style type="text/css">
-    input { border:solid 1px #000;
+    <body class="bg-primary">
+        <div id="layoutAuthentication">
+            <div id="layoutAuthentication_content">
+                <main>
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-5">
+                                <div class="card shadow-lg border-0 rounded-lg mt-5">
+                                    <div class="card-header"><h3 class="text-center font-weight-light my-4">Shopping Portal | Password Recovery</h3></div>
+                                    <div class="card-body">
+                                        <form method="post" name="passwordrecovery" onSubmit="return valid();">
+                                            <div class="form-floating mb-3">
+                                                <input class="form-control" id="username" name="username" type="text" placeholder="Username" required />
+                                                <label for="username">Username</label>
+                                            </div>
 
-    }
+ <div class="form-floating mb-3">
+                                                <input class="form-control" id="contactno" name="contactno" type="text" placeholder="Contact Number" required />
+                                                <label for="username">Contact No.</label>
+                                            </div>
 
-</style>
-    <body>
-<?php include_once('includes/header.php');?>
-        <!-- Header-->
-        <header class="bg-dark py-5">
-            <div class="container px-4 px-lg-5 my-5">
+                                            <div class="form-floating mb-3">
+                                                <input class="form-control" id="inputPassword" name="inputPassword" type="password" placeholder="Password" required />
+                                                <label for="inputPassword">New Password</label>
+                                            </div>
 
-
-                <div class="text-center text-white">
-                    <h1 class="display-4 fw-bolder">User Password Recovery </h1>
-                   <!--  <p class="lead fw-normal text-white-50 mb-0">Login is required to make the order</p> -->
-                </div>
-
+                                             <div class="form-floating mb-3">
+                                                <input class="form-control" id="cinputPassword" name="cinputPassword" type="password" placeholder="Password" required />
+                                                <label for="inputPassword">Confirm Password</label>
+                                            </div>
+                                        
+                                            <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
+                                                <a class="small" href="password-recovery.php">Forgot Password?</a>
+                                                <button type="submit" name="submit" class="btn btn-primary">Submit</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                              <div class="card-footer text-center py-3">
+                                        <div class="small"><a href="../index.php">Back to Home Page</a></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
             </div>
-        </header>
-        <!-- Section-->
-        <section class="py-5">
-            <div class="container px-4  mt-5">
-     
-
-<form method="post" name="passwordrecovery" onSubmit="return valid();">
-
-       <div class="row mt-3">
-         <div class="col-2">Email Id</div>
-         <div class="col-6"><input type="email" name="emailid" id="emailid" class="form-control"  required>
-         </div>
-          
-     </div>
-
-         <div class="row mt-3">
-         <div class="col-2">Reg. Contact No.</div>
-         <div class="col-6"><input type="text" name="phoneno" id="phoneno" class="form-control" required>
-         </div>
-          
-     </div>
-
-
-          <div class="row mt-3">
-         <div class="col-2">Password</div>
-         <div class="col-6"><input type="password" name="inputPassword" id="inputPassword" class="form-control" required></div>
-     </div>
-
-               <div class="row mt-3">
-         <div class="col-2">Password Recovery</div>
-         <div class="col-6"><input type="password" name="cinputPassword" id="cinputPassword" class="form-control" required></div>
-     </div>
-
-               <div class="row mt-3">
-                 <div class="col-4">&nbsp;</div>
-         <div class="col-6"><input type="submit" name="submit" id="submit" class="btn btn-primary" value="Submit" required></div>
-     </div>
- </form>
-              
+            <div id="layoutAuthentication_footer">
+        <?php include_once('includes/footer.php');?>
             </div>
-
- 
-</div>
-        </section>
-        <!-- Footer-->
-   <?php include_once('includes/footer.php'); ?>
-        <!-- Bootstrap core JS-->
+        </div>
         <script src="js/bootstrap.bundle.min.js"></script>
-        <!-- Core theme JS-->
         <script src="js/scripts.js"></script>
     </body>
 </html>
